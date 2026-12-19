@@ -20,6 +20,7 @@ android {
     ndkVersion = "27.0.12077973"
     namespace = "network.awai.burauza"
     defaultConfig {
+        // Shared Awai system-bars library (checked by awai-os check-system-bars.py).
         manifestPlaceholders["usesCleartextTraffic"] = "false"
         applicationId = "network.awai.burauza"
         minSdk = 24
@@ -27,6 +28,7 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    sourceSets.getByName("main").java.srcDir("../../../../../../awai-os/packages/awai-system-bars/android")
     buildTypes {
         getByName("debug") {
             // Debug builds use the shared Android debug signer (~/.android/debug.keystore),
