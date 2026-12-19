@@ -10,18 +10,21 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mts",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
     "test:osdk": "pnpm --dir osdk run check",
     "tauri": "tauri",
-    "build:android": "pnpm run build && tauri android build --apk --debug --target x86_64 aarch64"
+    "build:android": "pnpm run build && tauri android build --apk --debug --target x86_64 aarch64",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@osdk/api": "2.101.0",
     "@osdk/client": "2.101.0",
     "@osdk/react": "2.101.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "@awai/ui": "file:./vendor/awai-ui",
+    "@osdk/react-components": "0.75.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "3.0.0-alpha.6",
