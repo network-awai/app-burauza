@@ -12,6 +12,8 @@
     "build": "node scripts/build.mts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "test:operations": "vitest run --config vitest.operations.config.ts",
+    "generate:operations": "node operations/generate.mts",
     "test:osdk": "pnpm --dir osdk run check",
     "tauri": "tauri",
     "build:android": "pnpm run build && tauri android build --apk --debug --target x86_64 aarch64"

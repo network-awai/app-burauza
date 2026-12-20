@@ -3,7 +3,7 @@
 // the Foundry v2 subset those hooks need from app-private storage and never
 // performs a network request.
 import { createClient, type Client } from "@osdk/client";
-import metadata from "../../osdk/ontology-metadata.json";
+import metadata from "../../osdk/ontology-metadata.json" with { type: "json" };
 import { ACTION_BINDINGS, ONTOLOGY_API_NAME, ONTOLOGY_RID, type ActionApiName } from "../../osdk/constants.mts";
 
 export const LOCAL_ORIGIN = "https://ontology.awai.invalid";
@@ -215,7 +215,7 @@ export class LocalOntologyEngine {
     return undefined;
   }
 
-  private validateAction(apiName: string, params: Row): string | undefined {
+  validateAction(apiName: string, params: Row): string | undefined {
     const action = META.actionTypes[apiName];
     if (!action) return "この操作はこの端末では使えません。";
     const guarded = this.guard(params);
@@ -238,7 +238,7 @@ export class LocalOntologyEngine {
     return undefined;
   }
 
-  private executeAction(apiName: string, params: Row): string | undefined {
+  executeAction(apiName: string, params: Row): string | undefined {
     const error = this.validateAction(apiName, params);
     if (error) return error;
     const action = META.actionTypes[apiName]!;

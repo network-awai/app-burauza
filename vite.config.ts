@@ -7,6 +7,7 @@ const here = import.meta.dirname;
 export const alias = [
   { find: /^@burauza\/osdk$/, replacement: resolve(here, "osdk/sdk/index.ts") },
   { find: /^@awai\/ui\/react$/, replacement: resolve(here, "vendor/awai-ui/react/index.js") },
+  { find: /^@awai\/ui\/style\.css$/, replacement: resolve(here, "vendor/awai-ui/awai-ui.css") },
 ];
 
 export default defineConfig({
