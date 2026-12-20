@@ -10,7 +10,6 @@ import network.awai.shell.AwaiShellPlugin
 import network.awai.systembars.SystemBars
 import kotlin.math.max
 
-// Edge-to-edge padding and bar colours follow the sibling apps (AWAI-3440, AWAI-3393).
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     AwaiShellPlugin.remember(intent)
@@ -25,12 +24,11 @@ class MainActivity : TauriActivity() {
     SystemBars.applyForUiMode(this, resources.configuration)
     ViewCompat.requestApplyInsets(content)
   }
-
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
+    setIntent(intent)
     AwaiShellPlugin.remember(intent)
   }
-
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     SystemBars.applyForUiMode(this, newConfig)

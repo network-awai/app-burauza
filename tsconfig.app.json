@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "Bundler",
+    "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true,
+    "resolveJsonModule": true, "isolatedModules": true,
+    "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
+    "paths": { "@burauza/osdk": ["./osdk/sdk/index.ts"], "@awai/ui/react": ["./vendor/awai-ui/react/index.d.ts"] }
+  },
+  "include": ["src/App.tsx", "src/main.tsx", "src/BurauzaScreen.tsx", "src/BurauzaScreen.stories.tsx", "src/BurauzaScreenStateCard.stories.tsx", "src/awai-osdk/osdk.tsx", "src/osdk/generatedEngine.ts", "test/unit/BurauzaScreen.test.tsx", "src/styles/*.css"]
+}

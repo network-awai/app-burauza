@@ -6,26 +6,20 @@
   (:schema-version "kotoba/oac/v1")
   (:authority "network-awai/app-burauza")
   (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
-  (:md-count 15)
+  (:md-count 14)
   (:full-text-held false)
 
   (instance :gov/DocumentationArtifact :md/doc-1
     (:md/path "AGENTS.md")
     (:md/role :doc)
-    (:md/bytes 10260)
-    (:md/sha256 "b1d8fad4c29b83b98de5742deef9c6870eae611a00c0acdc15d3a48b11d47138"))
+    (:md/bytes 9685)
+    (:md/sha256 "e66d2aeee04715431f59e63b1bd61240630f6ee33ced093a9c02f534d42f2ab3"))
 
   (instance :gov/DocumentationArtifact :md/doc-2
     (:md/path "MIGRATION-TODO.md")
     (:md/role :doc)
     (:md/bytes 6711)
     (:md/sha256 "7f4a8ca509e413d6b0dfd04443a6902a8d685d23682c339bb07be5b1d5cbb86e"))
-
-  (instance :gov/DocumentationArtifact :md/doc-3
-    (:md/path "appview/README.md")
-    (:md/role :readme)
-    (:md/bytes 1221)
-    (:md/sha256 "62287abf3f2c588f8986b23ede6d57731434b6ecf8c850ded85b97a9760a3826"))
 
   (instance :gov/DocumentationArtifact :md/doc-4
     (:md/path "docs/260226-frontier-sitemap-design.md")

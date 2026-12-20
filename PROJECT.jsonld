@@ -22,7 +22,7 @@
     "ui": {
       "appId": "crawler-ui",
       "tier": "static",
-      "stack": "sveltekit",
+      "stack": "react",
       "routes": [
         {
           "host": "etzhayyim.com",

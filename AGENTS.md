@@ -10,22 +10,9 @@
 
 | Component | Path | 役割 |
 |---|---|---|
-| browser-agent (WASM) | `wasm/etzhayyim-wasm-browser-agent-br0ws3r0/` | Browser Agent main (JS rendering, crawl, darkweb) |
-| crawler (WASM) | `wasm/etzhayyim-wasm-crawler-cr4wl3r0/` | Crawl engine + darkweb engine |
 | browserless (provider) | `provider/browserless/` | Headless Chromium proxy (Playwright, stealth anti-bot) |
 | crawl-engine (provider) | `provider/crawl-engine/` | HTTP fetcher + browserless renderer |
 | frontier (Rust) | `provider/crawler-frontier-rs/` | URL frontier queue |
-
-## App (WASM)
-
-| Item | Value |
-|------|-------|
-| nanoid | `cr4wl3r0` |
-| Path | `60-apps/etzhayyim-project-browser/wasm/etzhayyim-wasm-crawler-cr4wl3r0/` |
-| Domain | `browser.etzhayyim.com` / `cr4wl3r0.etzhayyim.com` |
-| Runtime | Single Worker (canvas) |
-| UI mode | canvas |
-| Service path | `/xrpc/etzhayyim.crawler.v1.CrawlerService/` |
 
 ## Architecture
 
@@ -194,7 +181,7 @@ interface darkweb-engine {
 
 ## App UI (Tauri v3 Android, `network.awai.burauza`)
 
-- Screens live in `src/screens/` (ブラウザ / タブ / ブックマーク / 履歴 / ダウンロード / 設定). They read and write only through the generated SDK (`@burauza/osdk` → `osdk/sdk`) with `@osdk/react` hooks. No `fetch`, no second data model, no copied types. The crawler namespace (`provider/`, `appview/`) has no UI.
+- Screens live in `src/screens/` (ブラウザ / タブ / ブックマーク / 履歴 / ダウンロード / 設定). They read and write only through the generated SDK (`@burauza/osdk` → `osdk/sdk`) with `@osdk/react` hooks. No `fetch`, no second data model, no copied types. The crawler namespace (`provider/`) has no UI.
 - `src/osdk/localEngine.ts` is the on-device adapter (same shape as app-kensaku): it answers the Foundry v2 REST subset in-process from `osdk/runtime.mts` + `osdk/ontology-metadata.json` and persists to `localStorage` (`network.awai.burauza:ontology`).
 - Renderer: the OS WebView (Tauri `wry` on Android System WebView), not the kotoba-lang/browser engine. Egress is off (Green-Cross, no INTERNET permission), so page content is not fetched; the page view shows that notice while tabs, history, bookmarks, downloads and site permissions are kept on the device.
 - KOTOBA-164: allowing location, camera, microphone or clipboard for a site, and turning on sync for a profile, show the consent dialog first; refusing sends nothing.

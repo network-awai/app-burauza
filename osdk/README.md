@@ -7,7 +7,7 @@
 - **Canonical Interface**: `gov.DomainGovernedArtifact` (zero local interface duplication)
 - **Canonical Parent Target**: `oac.SekaiShushuDomain`
 - **Cross-Ontology Links (2)**: `burauzaBrowsingOntologyToRepositoryAnchor` -> `gov.RepositoryAnchor`, `burauzaBrowsingOntologyToCanonicalParent` -> `oac.SekaiShushuDomain`
-- **Indexed Markdown Artifacts**: 15 (`osdk/docs-manifest.oac.kotoba`)
+- **Indexed Markdown Artifacts**: 14 (`osdk/docs-manifest.oac.kotoba`)
 
 ## Local ObjectTypes (6)
 - `BrowsingSession` (PK: `sessionId`) — A single browsing session initiated by the user, containing multiple tabs and navigation history.
