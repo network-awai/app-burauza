@@ -14,6 +14,7 @@
     "baseUrl": ".",
     "paths": {
       "@burauza/osdk": ["osdk/sdk/index.ts"],
+      "@awai/ui/react": ["vendor/awai-ui/react/index.d.ts"],
       "@osdk/client": ["node_modules/@osdk/client"],
       "@osdk/api": ["node_modules/@osdk/api"],
       "@osdk/foundry.ontologies": ["node_modules/.pnpm/node_modules/@osdk/foundry.ontologies"]

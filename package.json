@@ -17,11 +17,13 @@
     "build:android": "pnpm run build && tauri android build --apk --debug --target x86_64 aarch64"
   },
   "dependencies": {
+    "@awai/ui": "file:./vendor/awai-ui",
     "@osdk/api": "2.101.0",
     "@osdk/client": "2.101.0",
     "@osdk/react": "2.101.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@osdk/react-components": "0.75.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "3.0.0-alpha.6",
