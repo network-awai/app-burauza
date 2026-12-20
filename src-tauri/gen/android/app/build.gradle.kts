@@ -28,7 +28,7 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
-    sourceSets.getByName("main").java.srcDir("../../../../../../awai-os/packages/awai-system-bars/android")
+    sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-system-bars/android")
     buildTypes {
         getByName("debug") {
             // Debug builds use the shared Android debug signer (~/.android/debug.keystore),

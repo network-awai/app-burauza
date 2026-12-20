@@ -12,7 +12,7 @@ import kotlin.math.max
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    AwaiShellPlugin.capture(intent)
+    AwaiShellPlugin.remember(intent)
     super.onCreate(savedInstanceState)
     val content = findViewById<View>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
@@ -27,7 +27,7 @@ class MainActivity : TauriActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    AwaiShellPlugin.capture(intent)
+    AwaiShellPlugin.remember(intent)
   }
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
