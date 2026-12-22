@@ -1,0 +1,43 @@
+# GMS-free WebAuthn bridge (AWAI-4683 / AWAI-4593 Track 3B)
+
+Burauza bridges the WebAuthn JavaScript API to Android CredentialManager without Google Play Services, so https pages on Awai OS 17 (LineageOS 24.0, SystemWebView 157) can use passkeys registered by the Kagitaba provider (Track 3A) instead of falling back to the WebAuthn-less Jelly browser.
+
+## How it works
+
+- MainActivity.onWebViewCreate enables WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER when the WEB_AUTHENTICATION feature is present. On GMS-free AOSP SystemWebView, Chromium has no Play Services FIDO2 stack, so the built-in path is inert. The flag is still set because it is harmless without GMS and lets Chromium delegate to the platform CredentialManager stack on WebViews that support it. credentials-play-services-auth is deliberately not a dependency.
+- The native bridge in network.awai.burauza.webauthn.WebAuthnBridge is registered through WebViewCompat.addWebMessageListener (name __awai_webauthn__, https origins, main frame only). addJavascriptInterface is not used. Every request is re-validated natively before CredentialManager is touched.
+- The JavaScript shim in WebAuthnShim.kt is injected with addDocumentStartJavaScript for https documents. It wraps navigator.credentials.create and navigator.credentials.get only when publicKey options are supplied, serializes ArrayBuffer and typed-array fields to base64url JSON, and rebuilds standard PublicKeyCredential objects with AuthenticatorAttestationResponse or AuthenticatorAssertionResponse helpers. Calls without publicKey pass through to the browser default. An already-aborted AbortSignal rejects with AbortError, and abort during a call cancels the native request.
+- PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() resolves true only when Android 14 or newer exposes CredentialManager and at least one enabled CredentialProviderService exists. It resolves false cleanly in every other case.
+
+## Origin pinning
+
+The native side reads the page URL from the WebView and never trusts a JavaScript-supplied origin. WebAuthnOriginPolicy requires an https URL with a non-IP host, rejects userinfo, and validates rp.id for create or rpId for get against the page host. The RP ID must equal the host or be a registrable parent domain of the host. Bare public suffixes such as network, com, and co.uk, IP literals, sibling subdomains, and cross-origin values such as evil.com or notawai.network are rejected with SecurityError before any provider is contacted.
+
+## Error mapping
+
+AndroidX credential exceptions map to standard WebAuthn DOMException names in WebAuthnErrors. Cancellation and no-create-option failures become NotAllowedError. Unsupported failures become NotSupportedError. SecurityException and provider SecurityError values become SecurityError. Provider-supplied DOM errors keep their normalized DOM name. Unknown failures fail closed to NotAllowedError.
+
+## Browser routing
+
+AndroidManifest.xml registers a BROWSABLE ACTION_VIEW filter for https and http on network.awai.burauza.MainActivity. Awai OS and AwaiHome can therefore route https://auth.awai.network and https://awai.network/link/ to Burauza. The bridge itself still refuses http pages natively.
+
+## RC 148 readiness
+
+| Item | Value |
+|---|---|
+| applicationId | network.awai.burauza |
+| versionCode shown by the local debug build | 1000 from generated tauri.properties |
+| versionName shown by the local debug build | 0.1.0 |
+| BROWSABLE activity component | network.awai.burauza.MainActivity |
+| Native ABIs in the local universal debug APK | arm64-v8a, x86_64 |
+| Credentials library | androidx.credentials:credentials:1.5.0 core only |
+| WebKit library | androidx.webkit:webkit:1.14.0 |
+| Signing in this build | Android debug signer (CN=Android Debug) |
+| Release signing | none configured in this repo; release APKs remain unsigned until the owner signing role is assigned |
+
+The local verification build was a universal debug APK containing both arm64-v8a and x86_64 native libraries. It is suitable for device bring-up and provider pairing tests, and it is not the RC 148 release artifact.
+
+## Tests
+
+- Kotlin JVM tests cover origin rejection, RP ID matching, registrable-domain handling, error mapping, and bridge JSON envelopes under src/test/java/network/awai/burauza/webauthn/.
+- test/unit/webauthn-shim.test.ts evaluates the canonical shim from WebAuthnShim.kt against a fake native port and pins create, get, error-name, availability, abort, and pass-through behavior.
