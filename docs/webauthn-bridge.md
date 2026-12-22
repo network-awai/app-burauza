@@ -19,7 +19,7 @@ AndroidX credential exceptions map to standard WebAuthn DOMException names in We
 
 ## Browser routing
 
-AndroidManifest.xml registers a BROWSABLE ACTION_VIEW filter for https and http on network.awai.burauza.MainActivity. Awai OS and AwaiHome can therefore route https://auth.awai.network and https://awai.network/link/ to Burauza. The bridge itself still refuses http pages natively.
+AndroidManifest.xml declares android.permission.INTERNET and registers a BROWSABLE ACTION_VIEW filter for https and http on network.awai.burauza.MainActivity. Awai OS and AwaiHome can therefore route https://auth.awai.network and https://awai.network/link/ to Burauza. The bridge itself still refuses http pages natively. MainActivity validates incoming ACTION_VIEW URLs with BrowseUrl on both cold start and warm start, loads valid http/https targets into the browser WebView, and drops javascript:, file:, data:, and malformed values fail-closed. Existing awai:// shell routing in AwaiShellPlugin is unchanged. Gradle uses useLegacyPackaging = false so JNI libraries are stored uncompressed for the RC 148 packaging step, and llvm-readelf shows 0x4000 LOAD alignment on both ABIs.
 
 ## RC 148 readiness
 

@@ -27,6 +27,14 @@ android {
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        // AWAI-4683 blocker b: uncompressed JNI libraries so the RC 148
+        // packaging step (stage-standard-apps.py) can align them to 16 KiB.
+        ndk { abiFilters.addAll(listOf("arm64-v8a", "x86_64")) }
+        packaging {
+            jniLibs {
+                useLegacyPackaging = false
+            }
+        }
     }
     sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-system-bars/android")
     buildTypes {

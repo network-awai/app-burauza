@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- No INTERNET permission: the app talks only to its on-device ontology runtime (Green-Cross, egress off). -->
+    <!-- AWAI-4683 blocker b: Burauza is the RC 148 account-link browser and must
+         load https://auth.awai.network and https://awai.network/link/ in its
+         WebView. Page content stays origin-pinned by the WebAuthn bridge. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Sibling Awai apps this app may open with an explicit intent (Android 11+ package visibility). -->
     <queries>
         <package android:name="network.awai.renrakusaki" />
