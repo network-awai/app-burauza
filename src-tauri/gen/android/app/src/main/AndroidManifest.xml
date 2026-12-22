@@ -36,6 +36,18 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="awai" android:host="burauza" />
             </intent-filter>
+            <!-- AWAI-4683: default BROWSABLE browser for https (and http links).
+                 The WebAuthn bridge still refuses http:// pages natively; this
+                 filter only routes the VIEW intent so Awai OS / AwaiHome Step 5
+                 can open https://auth.awai.network and https://awai.network/link/
+                 in Burauza instead of the WebAuthn-less Jelly browser. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>
