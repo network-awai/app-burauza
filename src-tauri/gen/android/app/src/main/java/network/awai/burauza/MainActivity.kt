@@ -17,6 +17,28 @@ import network.awai.burauza.webauthn.WebAuthnShim
 import kotlin.math.max
 
 class MainActivity : TauriActivity() {
+  @Volatile private var browserWebView: WebView? = null
+  @Volatile private var pendingBrowseUrl: String? = null
+
+  /**
+   * AWAI-4683 blocker b: an ACTION_VIEW https/http intent (cold or warm) must
+   * navigate the browser WebView. awai:// intents keep the existing shell routing
+   * via AwaiShellPlugin. Only BrowseUrl-validated http/https URLs ever load;
+   * javascript:/file:/data: and malformed values are dropped fail-closed.
+   */
+  private fun routeBrowseIntent(intent: Intent?) {
+    if (intent?.action != Intent.ACTION_VIEW) return
+    val raw = intent.data?.toString() ?: return
+    val verdict = BrowseUrl.validate(raw)
+    if (verdict !is BrowseUrl.Verdict.Allowed) return
+    val target = browserWebView
+    if (target != null) {
+      target.post { target.loadUrl(verdict.url) }
+    } else {
+      pendingBrowseUrl = verdict.url
+    }
+  }
+
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     // AWAI-4683 GMS-free WebAuthn: on AOSP SystemWebView 157 without Play Services
@@ -34,10 +56,16 @@ class MainActivity : TauriActivity() {
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
       WebViewCompat.addDocumentStartJavaScript(webView, WebAuthnShim.SHIM_JS, setOf("https://*"))
     }
+    browserWebView = webView
+    pendingBrowseUrl?.let { url ->
+      pendingBrowseUrl = null
+      webView.post { webView.loadUrl(url) }
+    }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     AwaiShellPlugin.remember(intent)
+    routeBrowseIntent(intent)
     super.onCreate(savedInstanceState)
     val content = findViewById<View>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
@@ -53,6 +81,7 @@ class MainActivity : TauriActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     AwaiShellPlugin.remember(intent)
+    routeBrowseIntent(intent)
   }
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
