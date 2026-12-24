@@ -18,30 +18,26 @@ import network.awai.burauza.webauthn.WebAuthnShim
 import kotlin.math.max
 
 class MainActivity : TauriActivity() {
-  @Volatile private var browserWebView: WebView? = null
-  @Volatile private var pendingBrowseUrl: String? = null
+  private val page = PageView(this, ::preparePage)
+  private var shellReady = false
+  private var pendingBrowseUrl: String? = null
 
   /**
-   * AWAI-4683 blocker b: an ACTION_VIEW https/http intent (cold or warm) must
-   * navigate the browser WebView. awai:// intents keep the existing shell routing
-   * via AwaiShellPlugin. Only BrowseUrl-validated http/https URLs ever load;
-   * javascript:/file:/data: and malformed values are dropped fail-closed.
+   * AWAI-4683 blocker b: an ACTION_VIEW https/http intent (cold or warm) opens the
+   * page view. awai:// intents keep the existing shell routing via AwaiShellPlugin.
+   * Only BrowseUrl-validated http/https URLs ever load; javascript:/file:/data: and
+   * malformed values are dropped fail-closed.
    */
   private fun routeBrowseIntent(intent: Intent?) {
     if (intent?.action != Intent.ACTION_VIEW) return
     val raw = intent.data?.toString() ?: return
     val verdict = BrowseUrl.validate(raw)
     if (verdict !is BrowseUrl.Verdict.Allowed) return
-    val target = browserWebView
-    if (target != null) {
-      target.post { target.loadUrl(verdict.url) }
-    } else {
-      pendingBrowseUrl = verdict.url
-    }
+    if (shellReady) page.open(verdict.url) else pendingBrowseUrl = verdict.url
   }
 
-  override fun onWebViewCreate(webView: WebView) {
-    super.onWebViewCreate(webView)
+  /** What a web page gets besides the web itself: passkeys, checked per origin in WebAuthnBridge. */
+  private fun preparePage(webView: WebView) {
     // AWAI-4683 GMS-free WebAuthn: on AOSP SystemWebView 157 without Play Services
     // Chromium has no FIDO2 stack of its own. FOR_BROWSER tells Chromium to delegate
     // WebAuthn to the platform CredentialManager when the WebView supports it; the
@@ -58,23 +54,29 @@ class MainActivity : TauriActivity() {
       // AWAI-4685: "https://*" is not a valid Chromium origin rule and crashed cold launch.
       WebViewCompat.addDocumentStartJavaScript(webView, WebAuthnShim.SHIM_JS, WebAuthnOriginRules.ALLOWED_ORIGIN_RULES)
     }
-    browserWebView = webView
-    pendingBrowseUrl?.let { url ->
-      pendingBrowseUrl = null
-      // AWAI-4685: wry issues the app's own loadUrl after this callback returns, so a
-      // plain post here was overwritten on cold start. PendingBrowse waits for it.
-      PendingBrowse(object : PendingBrowse.Host {
-        override fun currentUrl(): String? = webView.url
-        override fun load(url: String) = webView.loadUrl(url)
-        override fun postDelayed(delayMs: Long, action: () -> Unit) { webView.postDelayed({ action() }, delayMs) }
-      }).deliver(url)
-    }
+  }
+
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    // This WebView shows the app only (AWAI-3525). wry puts it into the window after this callback,
+    // which would drop a page that is already there; a page asked for at a cold start waits for that.
+    webView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+      override fun onViewAttachedToWindow(v: View) {
+        v.removeOnAttachStateChangeListener(this)
+        v.post {
+          shellReady = true
+          pendingBrowseUrl?.let { pendingBrowseUrl = null; page.open(it) }
+        }
+      }
+      override fun onViewDetachedFromWindow(v: View) = Unit
+    })
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     AwaiShellPlugin.remember(intent)
     routeBrowseIntent(intent)
     super.onCreate(savedInstanceState)
+    page.attach()
     val content = findViewById<View>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -85,6 +87,9 @@ class MainActivity : TauriActivity() {
     SystemBars.applyForUiMode(this, resources.configuration)
     ViewCompat.requestApplyInsets(content)
   }
+  override fun onPause() { page.pause(); super.onPause() }
+  override fun onResume() { super.onResume(); page.resume() }
+  override fun onDestroy() { page.close(); super.onDestroy() }
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
