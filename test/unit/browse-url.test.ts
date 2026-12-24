@@ -74,7 +74,7 @@ describe("native routing wiring", () => {
     expect(main).toContain("routeBrowseIntent(intent)");
     expect((main.match(/routeBrowseIntent\(intent\)/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(main).toContain("BrowseUrl.validate");
-    expect(main).toContain("loadUrl");
+    expect(main).toContain("page.open(verdict.url)");
   });
 
   it("keeps WebAuthn bridge installation", () => {

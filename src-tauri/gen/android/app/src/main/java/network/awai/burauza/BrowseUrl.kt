@@ -61,6 +61,10 @@ object BrowseUrl {
     return Verdict.Allowed(trimmed, scheme == "https")
   }
 
+  /** A link inside a page may go to any web address; other schemes (intent:, file:, awai: …) are refused. */
+  fun isWeb(url: String): Boolean =
+    url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
+
   fun isIpLiteral(host: String): Boolean {
     if (host.startsWith('[') && host.endsWith(']')) return true
     if (host.contains(':')) return true

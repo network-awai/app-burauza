@@ -1,6 +1,7 @@
 package network.awai.burauza
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +55,11 @@ class BrowseUrlTest {
   @Test fun portAndCaseHandled() {
     allowed("https://auth.awai.network:8443/login")
     allowed("HTTPS://AUTH.AWAI.NETWORK/login")
+  }
+
+  @Test fun aPageMayOnlyLinkToTheWeb() {
+    for (url in listOf("https://example.com/a", "http://example.com/", "HTTPS://EXAMPLE.COM/")) assertTrue(url, BrowseUrl.isWeb(url))
+    for (url in listOf("intent://x#Intent;end", "file:///sdcard/a", "javascript:alert(1)", "awai://burauza/File/1",
+      "content://a/1", "data:text/html,a", "tauri://localhost/", "httpsx://example.com/", "")) assertFalse(url, BrowseUrl.isWeb(url))
   }
 }
