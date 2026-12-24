@@ -53,7 +53,7 @@ object WebAuthnBridge {
       WebViewCompat.addWebMessageListener(
         webView,
         LISTENER_NAME,
-        setOf("https://*"),
+        WebAuthnOriginRules.ALLOWED_ORIGIN_RULES,
       ) { view, message, sourceOrigin, isMainFrame, replyProxy ->
         if (!isMainFrame) {
           replyProxy.postMessage(errorJson("", "SecurityError", "webauthn bridge is main-frame only").toByteArray(Charsets.UTF_8))
@@ -63,7 +63,11 @@ object WebAuthnBridge {
           replyProxy.postMessage(errorJson("", "SecurityError", "empty bridge message").toByteArray(Charsets.UTF_8))
           return@addWebMessageListener
         }
-        sourceOrigin?.toString()
+        // AWAI-4685: the rule set is "*", so https-only is enforced here.
+        if (!WebAuthnOriginRules.isAllowedSourceOrigin(sourceOrigin?.toString())) {
+          replyProxy.postMessage(errorJson("", "SecurityError", "webauthn bridge is https-only").toByteArray(Charsets.UTF_8))
+          return@addWebMessageListener
+        }
         handle(view, data) { reply -> replyProxy.postMessage(reply.toByteArray(Charsets.UTF_8)) }
       }
     } catch (_: Exception) {

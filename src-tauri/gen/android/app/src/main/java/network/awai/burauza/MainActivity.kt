@@ -13,6 +13,7 @@ import androidx.webkit.WebViewFeature
 import network.awai.shell.AwaiShellPlugin
 import network.awai.systembars.SystemBars
 import network.awai.burauza.webauthn.WebAuthnBridge
+import network.awai.burauza.webauthn.WebAuthnOriginRules
 import network.awai.burauza.webauthn.WebAuthnShim
 import kotlin.math.max
 
@@ -54,7 +55,8 @@ class MainActivity : TauriActivity() {
     }
     WebAuthnBridge.install(webView)
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-      WebViewCompat.addDocumentStartJavaScript(webView, WebAuthnShim.SHIM_JS, setOf("https://*"))
+      // AWAI-4685: "https://*" is not a valid Chromium origin rule and crashed cold launch.
+      WebViewCompat.addDocumentStartJavaScript(webView, WebAuthnShim.SHIM_JS, WebAuthnOriginRules.ALLOWED_ORIGIN_RULES)
     }
     browserWebView = webView
     pendingBrowseUrl?.let { url ->
