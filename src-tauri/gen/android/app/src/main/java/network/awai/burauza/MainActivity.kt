@@ -61,7 +61,13 @@ class MainActivity : TauriActivity() {
     browserWebView = webView
     pendingBrowseUrl?.let { url ->
       pendingBrowseUrl = null
-      webView.post { webView.loadUrl(url) }
+      // AWAI-4685: wry issues the app's own loadUrl after this callback returns, so a
+      // plain post here was overwritten on cold start. PendingBrowse waits for it.
+      PendingBrowse(object : PendingBrowse.Host {
+        override fun currentUrl(): String? = webView.url
+        override fun load(url: String) = webView.loadUrl(url)
+        override fun postDelayed(delayMs: Long, action: () -> Unit) { webView.postDelayed({ action() }, delayMs) }
+      }).deliver(url)
     }
   }
 
