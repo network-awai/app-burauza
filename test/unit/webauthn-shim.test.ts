@@ -46,7 +46,6 @@ function installFakeNative(reply: (call: NativeCall) => unknown) {
 
 function installBrowserStubs() {
   const w = window as unknown as Record<string, unknown>;
-  w.__awaiWebAuthnTestHttp = true;
   delete w.__awaiWebAuthnInstalled;
   delete w.PublicKeyCredential;
   class MockPublicKeyCredential {}
@@ -54,12 +53,18 @@ function installBrowserStubs() {
   const fallback = async () => { throw new DOMException("not implemented in test", "NotSupportedError"); };
   const creds: Record<string, unknown> = { create: fallback, get: fallback, store: fallback, preventSilentAccess: async () => undefined };
   Object.defineProperty(navigator, "credentials", { configurable: true, writable: true, value: creds });
+  return creds;
 }
 
-function evalShim() {
-  installBrowserStubs();
-  // eslint-disable-next-line no-eval
-  (0, eval)(extractShim());
+// The shim reads the page protocol from `location`. happy-dom serves
+// http://localhost, so tests bind `location` explicitly instead of relying on a
+// production escape hatch (AWAI-4685).
+function evalShim(href = "https://auth.awai.network/") {
+  const stubs = { ...installBrowserStubs() };
+  const fakeLocation = new URL(href);
+  // eslint-disable-next-line no-new-func
+  new Function("location", extractShim())(fakeLocation);
+  return stubs;
 }
 
 
@@ -174,5 +179,33 @@ describe("webauthn shim (AWAI-4683)", () => {
     // to the original, which rejects. The key assertion is no native call.
     await expect(navigator.credentials.create({})).rejects.toBeTruthy();
     expect(calls).toHaveLength(0);
+  });
+
+  it.each([
+    "http://auth.awai.network/",
+    "file:///sdcard/index.html",
+    "about:blank",
+    "data:text/html,hi",
+    "tauri://localhost/",
+  ])("does not install on non-https documents (%s)", (href) => {
+    const calls = installFakeNative(() => ({ available: true }));
+    const stubs = evalShim(href);
+    const w = window as unknown as Record<string, unknown>;
+    expect(w.__awaiWebAuthnInstalled).toBeUndefined();
+    expect(w.__awaiWebAuthnOnMessage).toBeUndefined();
+    expect(navigator.credentials.create).toBe(stubs.create);
+    expect(navigator.credentials.get).toBe(stubs.get);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("installs on https documents", () => {
+    installFakeNative(() => ({ available: true }));
+    evalShim("https://auth.awai.network/signup");
+    const w = window as unknown as Record<string, unknown>;
+    expect(w.__awaiWebAuthnInstalled).toBe(true);
+  });
+
+  it("has no http test escape hatch in the production shim", () => {
+    expect(extractShim()).not.toContain("__awaiWebAuthnTestHttp");
   });
 });

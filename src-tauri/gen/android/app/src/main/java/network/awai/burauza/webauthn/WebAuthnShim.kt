@@ -17,7 +17,12 @@ object WebAuthnShim {
 (function () {
   'use strict';
   if (typeof window === 'undefined') return;
-  if (location.protocol !== 'https:' && !window.__awaiWebAuthnTestHttp) return;
+  // AWAI-4685: the shim is registered with the Chromium origin rule "*" (bare
+  // "https://*" is rejected by OriginMatcher and crashed the app on launch), so
+  // the https-only and main-frame-only scoping is enforced here, before any
+  // WebAuthn API is wrapped. WebAuthnBridge re-checks both natively.
+  if (typeof location === 'undefined' || location.protocol !== 'https:') return;
+  try { if (window.top !== window) return; } catch (e) { return; }
   if (window.__awaiWebAuthnInstalled) return;
   window.__awaiWebAuthnInstalled = true;
 
