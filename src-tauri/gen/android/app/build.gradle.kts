@@ -37,6 +37,7 @@ android {
         }
     }
     sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-system-bars/android")
+    sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-webview-privacy/android")
     buildTypes {
         getByName("debug") {
             // Debug builds use the shared Android debug signer (~/.android/debug.keystore),
