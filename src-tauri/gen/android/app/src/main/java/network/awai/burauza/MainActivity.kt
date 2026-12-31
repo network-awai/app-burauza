@@ -12,6 +12,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import network.awai.shell.AwaiShellPlugin
 import network.awai.systembars.SystemBars
+import network.awai.webview.FormServiceOff
 import network.awai.burauza.webauthn.WebAuthnBridge
 import network.awai.burauza.webauthn.WebAuthnOriginRules
 import network.awai.burauza.webauthn.WebAuthnShim
@@ -73,6 +74,8 @@ class MainActivity : TauriActivity() {
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Before the first WebView: it also holds for the pages of other sites, which share the process.
+    FormServiceOff.apply()
     AwaiShellPlugin.remember(intent)
     routeBrowseIntent(intent)
     super.onCreate(savedInstanceState)
