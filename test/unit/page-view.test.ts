@@ -28,7 +28,7 @@ describe("web pages stay away from the app's bridge", () => {
 
   it("closes a passkey question when the process of the page dies", () => {
     // The app's own WebView shares the process and is asked first. wry makes its client from this text.
-    const wry = readFileSync(join(ROOT, "src-tauri/.cargo/config.toml"), "utf8").replace(/^#.*$/gm, "");
+    const wry = readFileSync(join(ROOT, ".cargo/config.toml"), "utf8").replace(/^#.*$/gm, "");
     expect(wry).toMatch(/\[env\]\s+WRY_RUSTWEBVIEWCLIENT_CLASS_EXTENSION = """\s*override fun onRenderProcessGone\([^)]*\): Boolean \{\s*\(view\.context as\? MainActivity\)\?\.pageProcessGone\(\)/);
     expect(kotlin("MainActivity")).toContain("fun pageProcessGone() = page.endQuestion()");
   });
