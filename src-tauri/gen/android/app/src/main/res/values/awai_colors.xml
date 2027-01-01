@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours of vendor/awai-ui/awai-ui.css, for the native views. -->
+<resources>
+    <color name="awai_background">#FFFFFF</color>
+    <color name="awai_surface">#F5F6F8</color>
+    <color name="awai_text">#182332</color>
+    <color name="awai_muted">#485C74</color>
+    <color name="awai_primary">#1E50A2</color>
+    <color name="awai_on_primary">#FFFFFF</color>
+    <color name="awai_border">#D9DEE7</color>
+    <color name="awai_error">#BC002D</color>
+    <color name="awai_error_container">#FFE3E1</color>
+</resources>

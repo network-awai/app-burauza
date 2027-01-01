@@ -49,9 +49,7 @@ object WebAuthnShim {
   }
 
   function domError(name, message) {
-    var error = new DOMException(message || name, name);
-    error.name = name;
-    return error;
+    return new DOMException(message || name, name); // its name is read-only
   }
 
   function serializeValue(value) {
@@ -112,10 +110,9 @@ object WebAuthnShim {
     });
   }
 
-  // Replies arrive through the WebMessageListener JavaScriptReplyProxy channel
-  // as messages dispatched by the host page glue. The shim also exposes this
-  // handler so the native side and tests can deliver them deterministically.
-  window.__awaiWebAuthnOnMessage = function (raw) {
+  // Replies arrive as messages on the listener object, as bytes (see WebAuthnBridge).
+  // The handler also has a name on window so that tests can deliver them directly.
+  function onReply(raw) {
     var message;
     try { message = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
     if (!message || typeof message.id !== 'string') return;
@@ -123,7 +120,14 @@ object WebAuthnShim {
     if (!entry) return;
     if (message.ok) entry.resolve(message.result);
     else entry.reject(domError(message.errorName || 'NotAllowedError', message.errorMessage || 'webauthn failed'));
-  };
+  }
+  window.__awaiWebAuthnOnMessage = onReply;
+  var replies = nativePort();
+  if (replies && typeof replies.addEventListener === 'function') {
+    replies.addEventListener('message', function (event) {
+      onReply(typeof event.data === 'string' ? event.data : new TextDecoder().decode(event.data));
+    });
+  }
 
   function toArrayBuffer(value) {
     if (value == null) return null;
