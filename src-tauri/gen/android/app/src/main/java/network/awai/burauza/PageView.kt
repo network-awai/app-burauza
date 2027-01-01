@@ -1,6 +1,9 @@
 package network.awai.burauza
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Message
@@ -239,6 +242,16 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
     root.postDelayed(slow, 1500)
   }
 
+  /**
+   * The system asks the person about a passkey in windows on top of this one. WebView does not take the question back when
+   * the page that asked has gone, so it is closed here. It would otherwise make a passkey that no page ever hears of.
+   */
+  private fun endQuestion() {
+    val task = activity.getSystemService(ActivityManager::class.java).appTasks.mapNotNull { it.taskInfo }.find { it.taskId == activity.taskId }
+    if (task == null || !task.isVisible || task.topActivity?.packageName == activity.packageName || chosen != null) return
+    activity.startActivity(Intent(activity, activity.javaClass).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+  }
+
   private fun fill() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
   fun pause() { page?.onPause() }
@@ -259,6 +272,11 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
         if (!BrowseUrl.isWeb(request.url.toString())) return true
         if (request.isForMainFrame) { address.goes(request.url.toString()); watch() }
         return false
+      }
+
+      // Another page, not the same one under a new address.
+      override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+        if (view === page) endQuestion()
       }
 
       // Called when a page has taken the place of the one before, and when a page changes its own address.
