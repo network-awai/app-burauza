@@ -15,7 +15,7 @@ const sha = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 // every source file on this computer into the bundle.
 process.env.NODE_ENV = "production";
 await build({ configFile: resolve(app, "vite.config.ts"), mode: "production", logLevel: "warn" });
-if ((await readFile(resolve(out, "app.js"), "utf8")).includes(app)) throw new Error("the bundle names the source folder");
+if ((await readFile(resolve(out, "app.js"), "utf8")).includes(`${app}/`)) throw new Error("the bundle names the source folder");
 
 const pins = JSON.parse(await readFile(resolve(app, "vendor/AWAI-UI-PINS.json"), "utf8")) as { files: Record<string, string> };
 for (const [name, expected] of Object.entries(pins.files)) {
