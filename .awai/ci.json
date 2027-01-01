@@ -24,9 +24,10 @@
       "steps": [
         {
           "id": "test",
-          "run": "pnpm test"
+          "run": "pnpm run build && pnpm test"
         }
-      ]
+      ],
+      "memoryMiB": 3072
     },
     {
       "id": "kotlin",
@@ -39,7 +40,8 @@
           "id": "test",
           "run": "JAVA_TOOL_OPTIONS=-Duser.home=/home/ci GRADLE_USER_HOME=/awai-store/gradle sh gradlew -p rules-test --no-daemon --offline test"
         }
-      ]
+      ],
+      "memoryMiB": 3072
     }
   ]
 }
