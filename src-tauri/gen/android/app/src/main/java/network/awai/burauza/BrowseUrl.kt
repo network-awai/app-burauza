@@ -4,8 +4,7 @@ package network.awai.burauza
  * Fail-closed validation for incoming ACTION_VIEW browse URLs (AWAI-4683 blocker b).
  *
  * Only absolute http/https URLs with a valid host may navigate the browser WebView.
- * The auth/link flows use https; http is accepted for general browsing routing while
- * the WebAuthn bridge still refuses http pages natively. Everything else
+ * The auth/link flows use https; http is accepted for general browsing routing. Everything else
  * (javascript:, file:, data:, about:, content:, awai:, missing scheme, IP-literal
  * hosts, userinfo, control characters, overlong input) is rejected.
  *

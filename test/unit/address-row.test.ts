@@ -28,10 +28,6 @@ describe("the row with the address", () => {
     expect(page.slice(page.indexOf("fun doUpdateVisitedHistory"), page.indexOf("fun onReceivedError"))).toContain("address.arrived(url)");
   });
 
-  it("gives the passkey listener the address of the page on the screen", () => {
-    expect(page).toContain("override fun getUrl(): String? = address.confirmed(super.getUrl())");
-  });
-
   it("sends what is typed through the same rule as a link, and nowhere else", () => {
     const input = kotlin("AddressInput");
     expect(input).toContain("BrowseUrl.validate(");

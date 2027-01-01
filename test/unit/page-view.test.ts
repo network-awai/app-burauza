@@ -21,8 +21,14 @@ describe("web pages stay away from the app's bridge", () => {
   it("gives passkeys to pages only, not to the app's own WebView", () => {
     const main = kotlin("MainActivity");
     const prepare = main.slice(main.indexOf("private fun preparePage"), main.indexOf("override fun onWebViewCreate"));
-    expect(prepare).toContain("WebAuthnBridge.install(webView)");
-    expect(main.split("WebAuthnBridge.install(").length).toBe(2);
+    expect(prepare).toContain("WebSettingsCompat.setWebAuthenticationSupport(webView.settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)");
+    expect(main.split("setWebAuthenticationSupport(").length).toBe(2);
+    expect(main.split("preparePage").length).toBe(3);
+  });
+
+  it("closes a passkey question when another page takes the place of the one that asked", () => {
+    const page = kotlin("PageView");
+    expect(page.slice(page.indexOf("override fun onPageStarted"), page.indexOf("override fun doUpdateVisitedHistory"))).toContain("if (view === page) endQuestion()");
   });
 
   it("opens pages in a plain WebView without a native interface, files or mixed content", () => {
