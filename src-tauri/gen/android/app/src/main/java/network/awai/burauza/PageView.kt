@@ -245,14 +245,14 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
 
   /**
    * The system asks the person about a passkey in windows on top of this one. WebView does not take the question back when
-   * the page that asked has gone, so it is closed here: when another page starts, and when the page is closed, also because
-   * its process died. It would otherwise make a passkey that no page ever hears of.
+   * the page that asked has gone, so it is closed here: when another page starts, when the page is closed, and when its
+   * process dies (`MainActivity.pageProcessGone`). It would otherwise make a passkey that no page ever hears of.
    *
    * A gap stays. Between the page's request and the system's window there is a short moment in which nothing is there to
    * close. If the page goes away in it, the question still comes up. It names the site that asked, and its answer reaches
    * no other page.
    */
-  private fun endQuestion() {
+  fun endQuestion() {
     val task = activity.getSystemService(ActivityManager::class.java).appTasks.mapNotNull { it.taskInfo }.find { it.taskId == activity.taskId }
     if (task == null || !task.isVisible || task.topActivity?.packageName == activity.packageName || chosen != null) return
     activity.startActivity(Intent(activity, activity.javaClass).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))

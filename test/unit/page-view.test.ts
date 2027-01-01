@@ -26,10 +26,16 @@ describe("web pages stay away from the app's bridge", () => {
     expect(main.split("preparePage").length).toBe(3);
   });
 
+  it("closes a passkey question when the process of the page dies", () => {
+    // The app's own WebView shares the process and is asked first. wry makes its client from this text.
+    const wry = readFileSync(join(ROOT, "src-tauri/.cargo/config.toml"), "utf8").replace(/^#.*$/gm, "");
+    expect(wry).toMatch(/\[env\]\s+WRY_RUSTWEBVIEWCLIENT_CLASS_EXTENSION = """\s*override fun onRenderProcessGone\([^)]*\): Boolean \{\s*\(view\.context as\? MainActivity\)\?\.pageProcessGone\(\)/);
+    expect(kotlin("MainActivity")).toContain("fun pageProcessGone() = page.endQuestion()");
+  });
+
   it("closes a passkey question when another page takes the place of the one that asked", () => {
     const page = kotlin("PageView");
     expect(page.slice(page.indexOf("override fun onPageStarted"), page.indexOf("override fun doUpdateVisitedHistory"))).toContain("if (view === page) endQuestion()");
-    // Also when the page's process has died: onRenderProcessGone closes the page.
     expect(page.slice(page.indexOf("override fun close()"), page.indexOf("fun key("))).toContain("endQuestion()");
     expect(page.slice(page.indexOf("override fun onRenderProcessGone"))).toContain("if (view === page) close()");
   });

@@ -92,6 +92,9 @@ class MainActivity : TauriActivity() {
     super.onSaveInstanceState(outState)
     outState.putString(PAGE, page.current)
   }
+  /** Called by the app's own WebView, see `src-tauri/.cargo/config.toml`. */
+  fun pageProcessGone() = page.endQuestion()
+
   override fun onPause() { page.pause(); super.onPause() }
   override fun onResume() { super.onResume(); page.resume() }
   override fun onDestroy() { page.close(); super.onDestroy() }
