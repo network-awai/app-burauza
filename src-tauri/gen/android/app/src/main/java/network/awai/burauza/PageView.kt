@@ -32,7 +32,7 @@ import androidx.core.view.ViewCompat
  *
  * Tauri's own WebView draws the app and carries its bridge (window.ipc, __TAURI__ and the app's
  * commands). A page must not share it, so every page is loaded here, in a plain WebView that lies
- * on top of the app. [prepare] adds what a page may have: the passkey listener, and nothing else.
+ * on top of the app. [prepare] adds what a page may have: passkeys, and nothing else.
  *
  * Above both lies the [AddressBar] (AWAI-5135). [PageAddress] decides which address it shows.
  *
@@ -246,10 +246,7 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
 
   @SuppressLint("SetJavaScriptEnabled")
   private fun create(): WebView {
-    // The passkey listener asks the WebView for its address. It gets that of the page on the screen, as the row does.
-    val view = object : WebView(activity) {
-      override fun getUrl(): String? = address.confirmed(super.getUrl())
-    }
+    val view = WebView(activity)
     view.settings.apply {
       javaScriptEnabled = true
       domStorageEnabled = true

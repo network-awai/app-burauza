@@ -9,14 +9,10 @@ import android.webkit.WebView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import network.awai.shell.AwaiShellPlugin
 import network.awai.systembars.SystemBars
 import network.awai.webview.FormServiceOff
-import network.awai.burauza.webauthn.WebAuthnBridge
-import network.awai.burauza.webauthn.WebAuthnOriginRules
-import network.awai.burauza.webauthn.WebAuthnShim
 import kotlin.math.max
 
 class MainActivity : TauriActivity() {
@@ -38,23 +34,13 @@ class MainActivity : TauriActivity() {
     if (shellReady) page.open(verdict.url) else pendingBrowseUrl = verdict.url
   }
 
-  /** What a web page gets besides the web itself: passkeys, checked per origin in WebAuthnBridge. */
+  /**
+   * What a web page gets besides the web itself: passkeys (AWAI-5140). WebView handles them: it asks Android's credential
+   * manager in the name of the site whose page asks, and gives the answer to that page only.
+   */
   private fun preparePage(webView: WebView) {
-    // AWAI-4683 GMS-free WebAuthn: on AOSP SystemWebView 157 without Play Services
-    // Chromium has no FIDO2 stack of its own. FOR_BROWSER tells Chromium to delegate
-    // WebAuthn to the platform CredentialManager when the WebView supports it; the
-    // native bridge below remains the authoritative, origin-pinned path and fails
-    // closed when no CredentialProviderService is enabled.
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
-      WebSettingsCompat.setWebAuthenticationSupport(
-        webView.settings,
-        WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER,
-      )
-    }
-    WebAuthnBridge.install(webView)
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-      // AWAI-4685: "https://*" is not a valid Chromium origin rule and crashed cold launch.
-      WebViewCompat.addDocumentStartJavaScript(webView, WebAuthnShim.SHIM_JS, WebAuthnOriginRules.ALLOWED_ORIGIN_RULES)
+      WebSettingsCompat.setWebAuthenticationSupport(webView.settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)
     }
   }
 

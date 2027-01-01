@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- AWAI-4683 blocker b: Burauza is the RC 148 account-link browser and must
          load https://auth.awai.network and https://awai.network/link/ in its
-         WebView. Page content stays origin-pinned by the WebAuthn bridge. -->
+         WebView. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- WebView tells Android for which site it asks for a passkey (AWAI-5140). -->
+    <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
     <!-- Sibling Awai apps this app may open with an explicit intent (Android 11+ package visibility). -->
     <queries>
         <package android:name="network.awai.renrakusaki" />
@@ -40,7 +42,7 @@
                 <data android:scheme="awai" android:host="burauza" />
             </intent-filter>
             <!-- AWAI-4683: default BROWSABLE browser for https (and http links).
-                 The WebAuthn bridge still refuses http:// pages natively; this
+                 http:// pages do not open and get no passkeys; this
                  filter only routes the VIEW intent so Awai OS / AwaiHome Step 5
                  can open https://auth.awai.network and https://awai.network/link/
                  in Burauza instead of the WebAuthn-less Jelly browser. -->

@@ -26,12 +26,6 @@ class PageAddress {
   /** The address in the row. A page that could not be opened is named too: its message covers the page before it. */
   val shown: String? get() = failure?.url ?: open
 
-  /** [url], WebView's own idea of the address, if it belongs to the page that is on the screen. Otherwise null. */
-  fun confirmed(url: String?): String? {
-    fun site(of: String) = AddressText.of(of).let { it.site to it.unencrypted }
-    return url?.takeIf { failure == null && open != null && site(it) == site(open!!) }
-  }
-
   /** The person asks for [url]. */
   fun start(url: String) { loading = url; failure = null }
 
