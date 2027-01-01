@@ -194,6 +194,9 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
     if (event.action == KeyEvent.ACTION_DOWN && wasEditing && !bar.editing) usedKey = event.keyCode
   }
 
+  /** Nobody used this key, and it goes no further, see [EscapeKey]. The start screen keeps its keys as they are. */
+  fun unused(event: KeyEvent) = page != null && EscapeKey.endsHere(event.keyCode, event.metaState)
+
   val editing get() = ::root.isInitialized && bar.editing
 
   fun colours() {
@@ -310,6 +313,11 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
         dontResend.sendToTarget()
         address.ended()
         say(activity.getString(R.string.page_resend))
+      }
+
+      // The page had this key first and did not use it. WebView's own answer is to give it to Android.
+      override fun onUnhandledKeyEvent(view: WebView, event: KeyEvent) {
+        if (!unused(event)) super.onUnhandledKeyEvent(view, event)
       }
 
       // The page's process ended (memory, a crash in the page). Without this the whole app would end.

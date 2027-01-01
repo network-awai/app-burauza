@@ -66,7 +66,7 @@ class MainActivity : TauriActivity() {
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
     if (page.key(event)) return true
     val editing = page.editing
-    return super.dispatchKeyEvent(event).also { page.used(event, editing) }
+    return super.dispatchKeyEvent(event).also { page.used(event, editing) } || page.unused(event)
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
