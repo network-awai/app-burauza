@@ -8,7 +8,9 @@ A page in Burauza can make a passkey and sign in with it, on a PC alone and with
 - **Android** shows the question and passes it to the passkey provider. An app may name a site only with the permission `CREDENTIAL_MANAGER_SET_ORIGIN`. Without the permission, a page that asks would close the app.
 - **The provider** (Kagitaba on Awai OS) decides whether it answers, asks for the screen lock and signs. Which provider is used is a setting of Android; Awai OS comes with Kagitaba.
 
-When another page takes the place of the one that asked, Burauza closes the question (`PageView.endQuestion`).
+When another page takes the place of the one that asked, or when the page is closed, also because its process died, Burauza closes the question (`PageView.endQuestion`).
+
+Between the page's request and Android's window there is a short moment in which there is nothing to close yet. If the page goes away in it, the question still comes up. It names the site that asked, and no other page gets the answer. If the person confirms it all the same, a passkey is left over that no site knows.
 
 ## What a page gets
 

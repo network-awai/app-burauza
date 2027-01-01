@@ -29,6 +29,9 @@ describe("web pages stay away from the app's bridge", () => {
   it("closes a passkey question when another page takes the place of the one that asked", () => {
     const page = kotlin("PageView");
     expect(page.slice(page.indexOf("override fun onPageStarted"), page.indexOf("override fun doUpdateVisitedHistory"))).toContain("if (view === page) endQuestion()");
+    // Also when the page's process has died: onRenderProcessGone closes the page.
+    expect(page.slice(page.indexOf("override fun close()"), page.indexOf("fun key("))).toContain("endQuestion()");
+    expect(page.slice(page.indexOf("override fun onRenderProcessGone"))).toContain("if (view === page) close()");
   });
 
   it("opens pages in a plain WebView without a native interface, files or mixed content", () => {

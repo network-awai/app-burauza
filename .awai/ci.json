@@ -15,6 +15,31 @@
           "timeoutSec": 900
         }
       ]
+    },
+    {
+      "id": "app",
+      "install": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "steps": [
+        {
+          "id": "test",
+          "run": "pnpm test"
+        }
+      ]
+    },
+    {
+      "id": "kotlin",
+      "workdir": "src-tauri/gen/android",
+      "install": [
+        "JAVA_TOOL_OPTIONS=-Duser.home=/home/ci GRADLE_USER_HOME=/awai-store/gradle sh gradlew -p rules-test --no-daemon -q fetch"
+      ],
+      "steps": [
+        {
+          "id": "test",
+          "run": "JAVA_TOOL_OPTIONS=-Duser.home=/home/ci GRADLE_USER_HOME=/awai-store/gradle sh gradlew -p rules-test --no-daemon --offline test"
+        }
+      ]
     }
   ]
 }
