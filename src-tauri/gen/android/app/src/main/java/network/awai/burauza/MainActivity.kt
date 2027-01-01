@@ -3,6 +3,7 @@ package network.awai.burauza
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
 import android.webkit.WebView
 import androidx.core.view.ViewCompat
@@ -73,11 +74,22 @@ class MainActivity : TauriActivity() {
     })
   }
 
+  /** wry puts the app's WebView into the window with this call. It goes below the address row. */
+  override fun setContentView(view: View?) = super.setContentView(view?.let(page::around))
+
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (page.key(event)) return true
+    val editing = page.editing
+    return super.dispatchKeyEvent(event).also { page.used(event, editing) }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Before the first WebView: it also holds for the pages of other sites, which share the process.
     FormServiceOff.apply()
     AwaiShellPlugin.remember(intent)
-    routeBrowseIntent(intent)
+    // Android starts the activity anew, for example for a new text size: the page that was open, not the first link again.
+    if (savedInstanceState == null) routeBrowseIntent(intent)
+    else pendingBrowseUrl = (BrowseUrl.validate(savedInstanceState.getString(PAGE)) as? BrowseUrl.Verdict.Allowed)?.url
     super.onCreate(savedInstanceState)
     page.attach()
     val content = findViewById<View>(android.R.id.content)
@@ -89,6 +101,10 @@ class MainActivity : TauriActivity() {
     }
     SystemBars.applyForUiMode(this, resources.configuration)
     ViewCompat.requestApplyInsets(content)
+  }
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(PAGE, page.current)
   }
   override fun onPause() { page.pause(); super.onPause() }
   override fun onResume() { super.onResume(); page.resume() }
@@ -102,5 +118,10 @@ class MainActivity : TauriActivity() {
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     SystemBars.applyForUiMode(this, newConfig)
+    page.colours()
+  }
+
+  private companion object {
+    const val PAGE = "network.awai.burauza.page"
   }
 }

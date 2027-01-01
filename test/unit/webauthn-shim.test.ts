@@ -181,6 +181,27 @@ describe("webauthn shim (AWAI-4683)", () => {
     expect(calls).toHaveLength(0);
   });
 
+  // AWAI-5135: as in a real WebView, where the answer is an event with bytes on the listener object.
+  it("hands the answer of the bridge to the page, an error as well as a credential", async () => {
+    const port = Object.assign(new EventTarget(), {
+      postMessage(raw: string) {
+        const { id, op } = JSON.parse(raw) as NativeCall;
+        const answer = op === "get"
+          ? { id, ok: false, errorName: "NotSupportedError", errorMessage: "credential manager unavailable" }
+          : { id, ok: true, result: { available: true } };
+        setTimeout(() => port.dispatchEvent(new MessageEvent("message", { data: new TextEncoder().encode(JSON.stringify(answer)).buffer })));
+      },
+    });
+    (window as unknown as Record<string, unknown>).__awai_webauthn__ = port;
+    evalShim();
+    const error = await navigator.credentials.get({ publicKey: { challenge: new Uint8Array([1]), rpId: "auth.awai.network" } }).then(() => null, (e: unknown) => e as DOMException);
+    expect(error).toBeInstanceOf(DOMException);
+    expect(error?.name).toBe("NotSupportedError");
+    // In a browser the name of a DOMException cannot be set.
+    expect(extractShim()).not.toMatch(/\.name = /);
+    await expect(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()).resolves.toBe(true);
+  });
+
   it.each([
     "http://auth.awai.network/",
     "file:///sdcard/index.html",
