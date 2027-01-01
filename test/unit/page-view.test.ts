@@ -49,6 +49,12 @@ describe("web pages stay away from the app's bridge", () => {
     expect(page).toContain("MIXED_CONTENT_NEVER_ALLOW");
   });
 
+  // AWAI-5178: Android makes Back of an Esc that nobody used.
+  it("keeps an unused Esc, whether WebView or a view of the app gives it back", () => {
+    expect(kotlin("PageView")).toMatch(/override fun onUnhandledKeyEvent\([^)]*\) \{\s*if \(!unused\(event\)\) super\.onUnhandledKeyEvent\(view, event\)/);
+    expect(kotlin("MainActivity")).toContain("return super.dispatchKeyEvent(event).also { page.used(event, editing) } || page.unused(event)");
+  });
+
   it("names no remote address that may use the app's commands", () => {
     expect(capabilities).not.toContain('"remote"');
   });
