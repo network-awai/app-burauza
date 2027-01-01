@@ -63,23 +63,6 @@ class PageAddressTest {
     assertFalse("nothing is loading", address.certificateRefused(b, 3))
   }
 
-  @Test fun onlyTheAddressOfThePageOnTheScreenIsConfirmed() {
-    val address = opened(a)
-    assertEquals(a + "pushed", address.confirmed(a + "pushed"))
-    address.start(b)
-    assertNull("a is on the screen", address.confirmed(b))
-    assertEquals(a, address.confirmed(a))
-    address.arrived(b)
-    assertEquals(b, address.confirmed(b))
-    assertNull("a has gone", address.confirmed(a))
-    assertNull("another scheme", address.confirmed(b.replace("https", "http")))
-    assertNull(address.confirmed(null))
-    address.start(a); address.failed(a, Cause.CERTIFICATE)
-    assertNull("a message covers the page", address.confirmed(b))
-    address.closed()
-    assertNull(address.confirmed(b))
-  }
-
   @Test fun closingForgetsEverything() {
     val address = opened(a).apply { start(b); failed(b, Cause.OTHER); closed() }
     assertNull(address.shown); assertNull(address.loading); assertNull(address.failure)

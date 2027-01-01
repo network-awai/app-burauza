@@ -21,8 +21,23 @@ describe("web pages stay away from the app's bridge", () => {
   it("gives passkeys to pages only, not to the app's own WebView", () => {
     const main = kotlin("MainActivity");
     const prepare = main.slice(main.indexOf("private fun preparePage"), main.indexOf("override fun onWebViewCreate"));
-    expect(prepare).toContain("WebAuthnBridge.install(webView)");
-    expect(main.split("WebAuthnBridge.install(").length).toBe(2);
+    expect(prepare).toContain("WebSettingsCompat.setWebAuthenticationSupport(webView.settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)");
+    expect(main.split("setWebAuthenticationSupport(").length).toBe(2);
+    expect(main.split("preparePage").length).toBe(3);
+  });
+
+  it("closes a passkey question when the process of the page dies", () => {
+    // The app's own WebView shares the process and is asked first. wry makes its client from this text.
+    const wry = readFileSync(join(ROOT, ".cargo/config.toml"), "utf8").replace(/^#.*$/gm, "");
+    expect(wry).toMatch(/\[env\]\s+WRY_RUSTWEBVIEWCLIENT_CLASS_EXTENSION = """\s*override fun onRenderProcessGone\([^)]*\): Boolean \{\s*\(view\.context as\? MainActivity\)\?\.pageProcessGone\(\)/);
+    expect(kotlin("MainActivity")).toContain("fun pageProcessGone() = page.endQuestion()");
+  });
+
+  it("closes a passkey question when another page takes the place of the one that asked", () => {
+    const page = kotlin("PageView");
+    expect(page.slice(page.indexOf("override fun onPageStarted"), page.indexOf("override fun doUpdateVisitedHistory"))).toContain("if (view === page) endQuestion()");
+    expect(page.slice(page.indexOf("override fun close()"), page.indexOf("fun key("))).toContain("endQuestion()");
+    expect(page.slice(page.indexOf("override fun onRenderProcessGone"))).toContain("if (view === page) close()");
   });
 
   it("opens pages in a plain WebView without a native interface, files or mixed content", () => {

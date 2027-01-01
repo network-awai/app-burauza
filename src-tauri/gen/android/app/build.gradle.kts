@@ -80,9 +80,6 @@ rust {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
-    // GMS-free WebAuthn bridge (AWAI-4683): core CredentialManager only.
-    // credentials-play-services-auth is intentionally NOT included.
-    implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")

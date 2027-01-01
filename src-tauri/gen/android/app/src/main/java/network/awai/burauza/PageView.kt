@@ -1,6 +1,9 @@
 package network.awai.burauza
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Message
@@ -32,7 +35,7 @@ import androidx.core.view.ViewCompat
  *
  * Tauri's own WebView draws the app and carries its bridge (window.ipc, __TAURI__ and the app's
  * commands). A page must not share it, so every page is loaded here, in a plain WebView that lies
- * on top of the app. [prepare] adds what a page may have: the passkey listener, and nothing else.
+ * on top of the app. [prepare] adds what a page may have: passkeys, and nothing else.
  *
  * Above both lies the [AddressBar] (AWAI-5135). [PageAddress] decides which address it shows.
  *
@@ -158,6 +161,7 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
     chosen = null
     val view = page ?: return
     page = null
+    endQuestion()
     address.closed()
     bar.hideKeyboard()
     app?.visibility = View.VISIBLE
@@ -239,6 +243,21 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
     root.postDelayed(slow, 1500)
   }
 
+  /**
+   * The system asks the person about a passkey in windows on top of this one. WebView does not take the question back when
+   * the page that asked has gone, so it is closed here: when another page starts, when the page is closed, and when its
+   * process dies (`MainActivity.pageProcessGone`). It would otherwise make a passkey that no page ever hears of.
+   *
+   * A gap stays. Between the page's request and the system's window there is a short moment in which nothing is there to
+   * close. If the page goes away in it, the question still comes up. It names the site that asked, and its answer reaches
+   * no other page.
+   */
+  fun endQuestion() {
+    val task = activity.getSystemService(ActivityManager::class.java).appTasks.mapNotNull { it.taskInfo }.find { it.taskId == activity.taskId }
+    if (task == null || !task.isVisible || task.topActivity?.packageName == activity.packageName || chosen != null) return
+    activity.startActivity(Intent(activity, activity.javaClass).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+  }
+
   private fun fill() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
   fun pause() { page?.onPause() }
@@ -246,10 +265,7 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
 
   @SuppressLint("SetJavaScriptEnabled")
   private fun create(): WebView {
-    // The passkey listener asks the WebView for its address. It gets that of the page on the screen, as the row does.
-    val view = object : WebView(activity) {
-      override fun getUrl(): String? = address.confirmed(super.getUrl())
-    }
+    val view = WebView(activity)
     view.settings.apply {
       javaScriptEnabled = true
       domStorageEnabled = true
@@ -262,6 +278,11 @@ class PageView(private val activity: AppCompatActivity, private val prepare: (We
         if (!BrowseUrl.isWeb(request.url.toString())) return true
         if (request.isForMainFrame) { address.goes(request.url.toString()); watch() }
         return false
+      }
+
+      // Another page, not the same one under a new address.
+      override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+        if (view === page) endQuestion()
       }
 
       // Called when a page has taken the place of the one before, and when a page changes its own address.

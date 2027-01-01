@@ -77,17 +77,19 @@ describe("native routing wiring", () => {
     expect(main).toContain("page.open(verdict.url)");
   });
 
-  it("keeps WebAuthn bridge installation", () => {
-    expect(main).toContain("WebAuthnBridge.install");
-  });
-
-  // WebView's own passkey support needs a permission that the app does not have. Without it, a page that asks closes the app (AWAI-5140).
-  it("leaves WebView's own passkey support off", () => {
-    expect(main).not.toMatch(/setWebAuthenticationSupport|WEB_AUTHENTICATION/);
+  // Without the permission, a page that asks for a passkey closes the app (AWAI-5140).
+  it("has the permission that WebView's own passkey support needs, and no script or bridge of its own", () => {
+    const manifest = readFileSync(join(ROOT, "src-tauri/gen/android/app/src/main/AndroidManifest.xml"), "utf8");
+    expect(main).toContain("WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER");
+    expect(manifest.match(/<uses-permission android:name="[^"]+"/g)).toEqual([
+      '<uses-permission android:name="android.permission.INTERNET"',
+      '<uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN"',
+    ]);
+    expect(main).not.toMatch(/addDocumentStartJavaScript|addWebMessageListener|addJavascriptInterface/);
   });
 
   it("uses uncompressed JNI packaging for 16 KiB alignment", () => {
     expect(gradle).toContain("useLegacyPackaging = false");
-    expect(gradle).not.toContain("credentials-play-services-auth:"); expect(gradle).not.toContain("credentials:credentials-play-services");
+    expect(gradle).not.toContain("androidx.credentials");
   });
 });

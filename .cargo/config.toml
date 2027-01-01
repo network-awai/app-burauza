@@ -1,0 +1,10 @@
+# wry writes this into the Kotlin class that it makes for the app's own WebView. That WebView shares its process with the web
+# page. When the process dies, WebView asks both and ends the app if one of them does not handle it, so the question about a
+# passkey has to be closed here as well (AWAI-5140). The app still ends.
+# The file stands at the top of the repository because Gradle starts cargo from there, and the Tauri tool from src-tauri.
+[env]
+WRY_RUSTWEBVIEWCLIENT_CLASS_EXTENSION = """
+override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+        (view.context as? MainActivity)?.pageProcessGone()
+        return false
+    }"""
