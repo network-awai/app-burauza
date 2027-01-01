@@ -28,10 +28,8 @@ import org.json.JSONObject
  * main-frame URL. A JavaScript-supplied origin string is never trusted.
  *
  * Only androidx.credentials core is used. credentials-play-services-auth is
- * deliberately absent so the bridge works on GMS-free Awai OS (SystemWebView 157
- * has no Play Services FIDO2 stack). SystemWebView's own WebAuthenticationSupport
- * is enabled separately in MainActivity; Chromium delegates to the platform
- * CredentialManager there when it can, and this bridge covers the remaining path.
+ * deliberately absent so the bridge works on GMS-free Awai OS . WebView's own passkey
+ * support stays off: it needs a permission that the app does not declare (AWAI-5140).
  */
 object WebAuthnBridge {
 

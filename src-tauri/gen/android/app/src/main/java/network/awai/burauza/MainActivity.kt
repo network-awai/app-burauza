@@ -8,7 +8,6 @@ import android.view.View
 import android.webkit.WebView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import network.awai.shell.AwaiShellPlugin
@@ -40,17 +39,6 @@ class MainActivity : TauriActivity() {
 
   /** What a web page gets besides the web itself: passkeys, checked per origin in WebAuthnBridge. */
   private fun preparePage(webView: WebView) {
-    // AWAI-4683 GMS-free WebAuthn: on AOSP SystemWebView 157 without Play Services
-    // Chromium has no FIDO2 stack of its own. FOR_BROWSER tells Chromium to delegate
-    // WebAuthn to the platform CredentialManager when the WebView supports it; the
-    // native bridge below remains the authoritative, origin-pinned path and fails
-    // closed when no CredentialProviderService is enabled.
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
-      WebSettingsCompat.setWebAuthenticationSupport(
-        webView.settings,
-        WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER,
-      )
-    }
     WebAuthnBridge.install(webView)
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
       // AWAI-4685: "https://*" is not a valid Chromium origin rule and crashed cold launch.

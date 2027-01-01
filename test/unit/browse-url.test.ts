@@ -79,7 +79,11 @@ describe("native routing wiring", () => {
 
   it("keeps WebAuthn bridge installation", () => {
     expect(main).toContain("WebAuthnBridge.install");
-    expect(main).toContain("WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER");
+  });
+
+  // WebView's own passkey support needs a permission that the app does not have. Without it, a page that asks closes the app (AWAI-5140).
+  it("leaves WebView's own passkey support off", () => {
+    expect(main).not.toMatch(/setWebAuthenticationSupport|WEB_AUTHENTICATION/);
   });
 
   it("uses uncompressed JNI packaging for 16 KiB alignment", () => {
